@@ -6,6 +6,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TaskModelTest {
+    @Test
+    fun renamedEchoKeepsStoredSelectionPlanAndTeam() {
+        val config = decodeTaskConfig("""{
+            "instanceNames":{"ECHO":"蛀星的旧靥"},
+            "powerPlan":[["ECHO","蛀星的旧靥",2]],
+            "teamRules":[["蛀星的旧靥",3]]
+        }""")
+        val updated = "蛀星的旧魇"
+        val updatedCatalog = Catalog(mapOf(InstanceType.ECHO to items("毁灭的开端", updated)), emptyList())
+        assertEquals(updated, config.instanceName(InstanceType.ECHO, updatedCatalog))
+        assertEquals(listOf(PlanItem(InstanceType.ECHO, updated, 2)), config.powerPlan)
+        assertEquals(listOf(TeamRule(updated, 3)), config.teamRules)
+    }
+
     private val catalog = Catalog(
         mapOf(
             InstanceType.GOLDEN_CALYX to items("回忆之蕾", "以太之蕾", "藏珍之蕾"),
@@ -67,6 +81,7 @@ class TaskModelTest {
         "cloud_game_use_paid_time" to false,
         "cloud_game_max_queue_time" to 60,
         "cloud_game_use_mobile_data" to false,
+        "cloud_game_server_mode" to "default",
     )
 
     private val custom = TaskConfig(
@@ -76,6 +91,7 @@ class TaskModelTest {
         cloudPaidTime = true,
         cloudQueueMinutes = 90,
         cloudMobileData = true,
+        cloudServerMode = CLOUD_SERVER_MODE_SHORTEST,
         powerEnable = false,
         powerPlan = listOf(
             PlanItem(InstanceType.CRIMSON_CALYX, "支援舱段", 6),
@@ -179,6 +195,7 @@ class TaskModelTest {
             "cloud_game_use_paid_time" to true,
             "cloud_game_max_queue_time" to 90,
             "cloud_game_use_mobile_data" to true,
+            "cloud_game_server_mode" to "shortest_queue",
         )
 
         assertEquals(expected, custom.toSettings(catalog))

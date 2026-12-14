@@ -41,7 +41,7 @@ android {
     packaging.jniLibs.useLegacyPackaging = true
 
     defaultConfig {
-        applicationId = 'top.m7a'
+        applicationId = 'top.m7a.test'
         minSdk = providers.gradleProperty('m7a.minApi').get().toInteger()
         targetSdk = 37
         versionCode = versionCodeValue
@@ -102,6 +102,8 @@ def compileLocalization = tasks.register('compileLocalization', Exec) {
         include 'module/localization/*.py', 'utils/console.py', 'pyproject.toml', 'uv.lock'
     })
     outputs.dir(compiledLocales)
+    // 沙盒里 uv 的硬链接会报 Operation not permitted，强制复制。
+    environment 'UV_LINK_MODE', 'copy'
     commandLine 'uv', 'run', '--locked', '--isolated', '--only-group', 'i18n',
         '--python', hostPython.getOrElse('3.14'), 'python', '-m', 'tools.i18n', 'compile',
         '--output-dir', compiledLocales.get().asFile.absolutePath
